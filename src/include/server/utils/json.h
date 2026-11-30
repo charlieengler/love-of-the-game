@@ -82,4 +82,6 @@ struct json_value *create_false_json_value();
 
 struct json_value *create_null_json_value();
 
+char *generate_json_error_string(struct json_value *payload, int code, char *reason);
+
 #endif // NEW_JSON_HANDLER_H

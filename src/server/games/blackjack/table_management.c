@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include <string.h>
 
 #include "./internal.h"
@@ -22,7 +21,7 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
     if (!req) {
         printd("unable to convert req %s to json value\n", req);
 
-        return 500;
+        goto fail;
     }
 
     check_json_type(req_json->type, JSON_OBJECT, return 500);
@@ -33,7 +32,7 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
     if (!json_object_get_value(req_object, "tableID", (void **)&table_id, JSON_STRING)) {
         printd("unable to get tableID from req_object\n");
 
-        return 500;
+        goto fail;
     }
 
     struct json_object *table_object;
@@ -42,7 +41,7 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
         // TODO: Potentially need to create the table here, although it should already exist
         printd("could not find table %s in blackjack DB\n", table_id);
 
-        return 500;
+        goto fail;
     }
 
     struct json_number *hand_progress_num;
@@ -52,13 +51,13 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
         if (!hand_progress_json) {
             printd("unable to create hand_progress_json\n");
 
-            return 500;
+            goto fail;
         }
 
         if (json_object_add_value(&table_object, "hand-progress", hand_progress_json, (void **)&hand_progress_num, JSON_NUMBER)) {
             printd("unable to add hand_progress_json to table_object\n");
 
-            return 500;
+            goto fail;
         }
     }
 
@@ -68,7 +67,7 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
     if (!json_object_get_value(table_object, "users", (void **)&users_array, JSON_ARRAY)) {
         printd("unable to get users array from table_object\n");
 
-        return 500;
+        goto fail;
     }
 
     int num_users = users_array->length;
@@ -78,7 +77,7 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
     if (!dealer_json) {
         printd("unable to get dealer object from table_object\n");
 
-        return 500;
+        goto fail;
     }
 
     struct json_array *dealer_hand_arr;
@@ -88,13 +87,13 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
         if (!dealer_hand_json) {
             printd("unable to create dealer_hand_json\n");
 
-            return 500;
+            goto fail;
         }
 
         if (json_object_add_value(&dealer_object, "hand", dealer_hand_json, (void **)&dealer_hand_arr, JSON_ARRAY)) {
             printd("unable to add dealer_hand_json to dealer_object\n");
 
-            return 500;
+            goto fail;
         }
     }
 
@@ -103,7 +102,7 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
         if (json_object_remove_value(&table_object, "new-hand")) {
             printd("unable to remove new-hand from table_object\n");
 
-            return 500;
+            goto fail;
         }
 
         for (int i = 0; i < num_users; ++i) {
@@ -118,13 +117,13 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
                 if (!tmp_user_hand_json) {
                     printd("unable to create tmp_user_hand_json\n");
 
-                    return 500;
+                    goto fail;
                 }
 
                 if (json_object_add_value(&tmp_user_object, "hand", tmp_user_hand_json, NULL, JSON_ARRAY)) {
                     printd("unable to add tmp_user_hand_json to tmp_user_object\n");
 
-                    return 500;
+                    goto fail;
                 }
             }
 
@@ -133,14 +132,14 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
             if (deal_card(table_object, tmp_user_hand_json) == -1) {
                 printd("unable to deal first user card\n");
 
-                return 500;
+                goto fail;
             }
         }
 
         if (deal_card(table_object, dealer_hand_json) == -1) {
             printd("unable to deal first dealer card\n");
 
-            return 500;
+            goto fail;
         }
 
         for (int i = 0; i < num_users; ++i) {
@@ -154,27 +153,27 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
             if (!tmp_user_hand_json) {
                 printd("unable to get hand from tmp_user_object\n");
 
-                return 500;
+                goto fail;
             }
 
             if (deal_card(table_object, tmp_user_hand_json) == -1) {
                 printd("unable to deal second user card\n");
 
-                return 500;
+                goto fail;
             }
         }
 
         if (deal_card(table_object, dealer_hand_json) == -1) {
             printd("unable to deal second dealer card\n");
 
-            return 500;
+            goto fail;
         }
 
         res = generate_table_res(table_json);
         if (!res) {
             printd("res was null when starting hand\n");
 
-            return 500;
+            goto fail;
         }
     } else if (hand_progress >= 0 && hand_progress < num_users) {
         // Turn for each player
@@ -184,14 +183,14 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
         if (!req_user_id_json) {
             printd("unable to get userID from req_object\n");
 
-            return 500;
+            goto fail;
         }
 
         struct json_value *user_json = users_array->values[hand_progress];
         if (!user_json) {
             printd("user was null at index %d\n", hand_progress);
 
-            return 500;
+            goto fail;
         }
 
         check_json_type(user_json->type, JSON_OBJECT, return 500);
@@ -202,7 +201,7 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
         if (!json_object_get_value(user_object, "id", (void **)&user_id, JSON_STRING)) {
             printd("unable to get id from user_object\n");
 
-            return 500;
+            goto fail;
         }
 
         if (strcmp(req_user_id, user_id)) {
@@ -219,7 +218,7 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
         if (!user_hand_json) {
             printd("unable to get hand from user_object\n");
 
-            return 500;
+            goto fail;
         }
 
         int progress_hand = 1;
@@ -227,7 +226,7 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
             if (deal_card(table_object, user_hand_json) == -1) {
                 printd("unable to deal card to user during turn %d\n", hand_progress);
 
-                return 500;
+                goto fail;
             }
 
             if (tally_hand(user_hand_json) <= 21) {
@@ -244,7 +243,7 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
         if (!res) {
             printd("unable to generate res during turn %d\n", hand_progress);
 
-            return 500;
+            goto fail;
         }
 
         if (!progress_hand) {
@@ -256,14 +255,14 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
         if (!json_object_get_value(table_object, "dealer", (void **)&dealer_object, JSON_OBJECT)) {
             printd("unable to add dealer_object to table_object\n");
 
-            return 500;
+            goto fail;
         }
 
         struct json_value *dealer_hand_json = json_object_get_value(dealer_object, "hand", NULL, JSON_ARRAY);
         if (!dealer_hand_json) {
             printd("unable to add hand to dealer_object\n");
 
-            return 500;
+            goto fail;
         }
 
         int dealer_sum = tally_hand(dealer_hand_json);
@@ -272,7 +271,7 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
             if (deal_card(table_object, dealer_hand_json) == -1) {
                 printd("unable to deal card to dealer during dealer turn\n");
 
-                return 500;
+                goto fail;
             }
 
             dealer_sum = tally_hand(dealer_hand_json);
@@ -282,7 +281,7 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
         if (!res) {
             printd("unable to generate res during dealer turn\n");
 
-            return 500;
+            goto fail;
         }
     } else {
         // Hand is over
@@ -383,14 +382,14 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
         if (json_object_add_value(&table_object, "new-hand", create_true_json_value(), NULL, JSON_TRUE)) {
             printd("unable to add new-hand to table_object\n");
 
-            return 500;
+            goto fail;
         }
 
         res = generate_table_res(table_json);
         if (!res) {
             printd("unable to generate res when ending hand\n");
 
-            return 500;
+            goto fail;
         }
 
         goto out;
@@ -401,13 +400,19 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
     ((struct json_number *)(hand_progress_json->data))->integer = hand_progress;
 
 out:
-    // TODO: Destroy all JSON objects created at the top of this function
-
     if (send_buffer) {
+        // TODO: Better res
         *send_buffer = res;
     }
 
     return 200;
+
+fail:
+    if (send_buffer) {
+        *send_buffer = generate_json_error_string(NULL, 500, "Internal error");
+    }
+
+    return 500;
 }
 
 int blackjack_status_update(struct json_value *blackjack_db_json, char *req, char **send_buffer) {

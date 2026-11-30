@@ -85,7 +85,7 @@ int blackjack_place_bet(struct json_value *blackjack_db_json, char *req, char **
     if (!req_json) {
         printd("unable to convert req %s string to json value\n", req);
 
-        return 500;
+        goto fail;
     }
 
     check_json_type(req_json->type, JSON_OBJECT, return 500);
@@ -96,20 +96,20 @@ int blackjack_place_bet(struct json_value *blackjack_db_json, char *req, char **
     if (!json_object_get_value(req_object, "tableID", (void **)&table_id, JSON_STRING)) {
         printd("unable to get tableID from req_object\n");
 
-        return 500;
+        goto fail;
     }
 
     char *user_id;
     if (!json_object_get_value(req_object, "userID", (void **)&user_id, JSON_STRING)) {
         printd("unable to get userID from req_object\n");
 
-        return 500;
+        goto fail;
     }
 
     if (validate_user(req)) {
         printf("failed to validate user\n");
 
-        return 500;
+        goto fail;
     }
 
     struct json_object *table_object;
@@ -128,7 +128,7 @@ int blackjack_place_bet(struct json_value *blackjack_db_json, char *req, char **
     if (!json_object_get_value(table_object, "users", (void **)&users_array, JSON_ARRAY)) {
         printd("unable to get users array from table_object\n");
 
-        return 500;
+        goto fail;
     }
 
     int already_searched = 0;
@@ -165,13 +165,13 @@ find_user:
         if (ret != 200) {
             printd("found_user_json was null and unable to join blackjack table, blackjack_join_table() returned %d\n", ret);
 
-            return 500;
+            goto fail;
         }
 
         if (already_searched) {
             printd("already attempted to find and add user to table\n");
 
-            return 500;
+            goto fail;
         }
 
         already_searched = 1;
@@ -187,7 +187,7 @@ find_user:
     if (!json_object_get_value(req_object, "bet", (void **)&bet_num, JSON_NUMBER)) {
         printd("unable to find bet value in req_object\n");
 
-        return 500;
+        goto fail;
     }
 
     int bet = (int)(bet_num->integer);
@@ -199,13 +199,13 @@ find_user:
         if (!user_bet_json) {
             printd("unable to create user_bet_json\n");
 
-            return 500;
+            goto fail;
         }
 
         if (!json_object_add_value(&found_user_object, "bet", user_bet_json, NULL, JSON_NUMBER)) {
             printd("unable to add user_bet_json to found_user_object\n");
 
-            return 500;
+            goto fail;
         }
     }
 
@@ -218,13 +218,22 @@ find_user:
     if (update_user_balance(user_id, -bet)) {
         printd("failed to update user balance for user %s\n", user_id);
 
-        return 500;
+        goto fail;
     }
 
     user_bet_num->integer = bet;
 
-    // TODO: Better res
-    *send_buffer = req;
+    if (send_buffer) {
+        // TODO: Better res
+        *send_buffer = req;
+    }
 
     return 200;
+
+fail:
+    if (send_buffer) {
+        *send_buffer = generate_json_error_string(NULL, 500, "Internal error");
+    }
+
+    return 500;
 }

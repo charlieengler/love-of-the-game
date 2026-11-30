@@ -404,3 +404,67 @@ fail:
     free(str);
     return NULL;
 }
+
+char *generate_json_error_string(struct json_value *payload, int code, char *message) {
+    struct json_object *res_object;
+    struct json_value *res_json = create_object_json_value(&res_object);
+
+    if (!res_json) {
+        printd("create_object_json_value returned null\n");
+
+        return NULL;
+    }
+
+    if (json_object_add_value(&res_object, "success", create_false_json_value(), NULL, JSON_FALSE)) {
+        printd("unable to add success to res_object\n");
+
+        destroy_json_value(res_json);
+
+        return NULL;
+    }
+
+    struct json_value *new_payload;
+
+    if (payload) {
+        check_json_type(payload->type, JSON_OBJECT, return NULL);
+
+        new_payload = payload;
+    } else {
+        new_payload = create_object_json_value(NULL);
+    }
+
+    if (json_object_add_value(&res_object, "payload", new_payload, NULL, JSON_OBJECT)) {
+        printd("unable to add payload to res_object\n");
+
+        destroy_json_value(res_json);
+
+        return NULL;
+    }
+
+    struct json_object *res_err_object;
+    if (json_object_add_value(&res_object, "error", create_object_json_value(&res_err_object), NULL, JSON_OBJECT)) {
+        printd("unable to add error to res_object\n");
+
+        return NULL;
+    }
+
+    if (!res_err_object) {
+        printd("res_err_object was null\n");
+
+        return NULL;
+    }
+
+    if (json_object_add_value(&res_err_object, "code", create_number_json_value(NULL, code, 0, 0, JSON_INTEGER), NULL, JSON_NUMBER)) {
+        printd("unable to add code to res_err_object\n");
+
+        return NULL;
+    }
+
+    if (json_object_add_value(&res_err_object, "message", create_string_json_value(message), NULL, JSON_STRING)) {
+        printd("unable to add message to res_err_object\n");
+
+        return NULL;
+    }
+
+    return json_value_to_string(res_json);
+}

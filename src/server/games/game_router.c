@@ -4,6 +4,8 @@
 #include "../../include/server/database/database.h"
 #include "../../include/server/games/games.h"
 
+#include "../../include/server/utils/json.h"
+
 #include "../../include/server/games/blackjack/blackjack.h"
 
 #include "./blackjack/internal.h"

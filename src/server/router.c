@@ -10,6 +10,8 @@
 #include "../include/server/games/games.h"
 #include "../include/server/users/users.h"
 
+#include "../include/server/utils/json.h"
+
 static int split_string(char *input, char delimiter) {
     char *current_char = input;
     int num_chars = 0;
@@ -25,12 +27,17 @@ static int split_string(char *input, char delimiter) {
 }
 
 int route_get(char *trimmed_path, char *full_path, int new_fd, char **send_buffer, char **content_type) {
+    *send_buffer = NULL;
+
     if (strcmp(trimmed_path, "/") == 0 || strcmp(trimmed_path, "/index.html") == 0) {
         full_path = HTML_BASE_PATH INDEX_FILE;
     }
 
     if (access(full_path, F_OK) != 0) {
         printd("file %s doesn't exist on server\n", full_path);
+
+        *send_buffer = generate_json_error_string(NULL, 404, "Not found");
+
         return 404;
     }
 
@@ -76,20 +83,16 @@ int route_get(char *trimmed_path, char *full_path, int new_fd, char **send_buffe
 }
 
 int route_post(char *path, char *data, char **send_buffer) {
+    *send_buffer = NULL;
+
     char *route = NULL;
     if ((route = strstr(path, "routes/games/")) != NULL) {
-        // TODO: Pass send buffer as argument to route call and return status code instead
         return route_game(route + strlen("routes/games/"), data, send_buffer);
     } else if ((route = strstr(path, "routes/users/")) != NULL) {
         return route_users(route + strlen("routes/users/"), data, send_buffer);
     }
 
-    // TODO: Replace this with a better error message
-    char *unknown_route_header = "{\"error\":\"Unknown Route\"}";
-    char *return_header = (char *)calloc((strlen(unknown_route_header) + 1), sizeof(char));
-    strcpy(return_header, unknown_route_header);
-
-    *send_buffer = return_header;
+    *send_buffer = generate_json_error_string(NULL, 404, "Not found");
 
     return 404;
 }

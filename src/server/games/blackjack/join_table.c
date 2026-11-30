@@ -199,6 +199,7 @@ int blackjack_join_table(struct json_value *db_json, char *req, char **send_buff
     return 200;
 
 fail:
-    // TODO: Helpful error message in res
+    *send_buffer = generate_json_error_string(NULL, 500, "Internal error");
+
     return 500;
 }

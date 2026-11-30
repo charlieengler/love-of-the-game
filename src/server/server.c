@@ -142,12 +142,6 @@ int run_server(int sockfd) {
             code = 500;
         }
 
-        if (code >= 400) {
-            send_http_error(code, new_fd);
-
-            continue;
-        }
-
         // TODO: Better response header
         char *response_type = generate_http_status(code);
 

@@ -1,4 +1,3 @@
-#include <stdlib.h>
 #include <string.h>
 
 #include "../../include/server/users/authenticate.h"
@@ -6,8 +5,12 @@
 
 #include "../../include/server/database/database.h"
 
+#include "../../include/server/utils/json.h"
+
 int route_auth(char *function, char *data, char **send_buffer) {
     struct json_value *users_db = db_initialize("users");
+
+    *send_buffer = NULL;
 
     int code = 404;
 
@@ -24,14 +27,8 @@ int route_auth(char *function, char *data, char **send_buffer) {
     // TODO: Maybe only save the db if no error code
     db_save(users_db, "users");
 
-    // TODO: Return an error that the function couldn't be found if the header is still NULL at this point
-    if (code >= 400) {
-        // TODO: Better return header error
-        const char *header_const = "{\"error\":\"Make me more descriptive\"}";
-        char *return_header = (char *)calloc(strlen(header_const) + 1, sizeof(char));
-        strcpy(return_header, header_const);
-
-        *send_buffer = return_header;
+    if (code >= 400 && !*send_buffer) {
+        *send_buffer = generate_json_error_string(NULL, 500, "Internal error");
     }
 
     return code;
@@ -43,11 +40,9 @@ int route_users(char *path, char *data, char **send_buffer) {
         return route_auth(route + strlen("auth/"), data, send_buffer);
     }
 
-    const char *header_const = "{\"error\":\"Unknown users route\"}";
-    char *return_header = (char *)calloc(strlen(header_const) + 1, sizeof(char));
-    strcpy(return_header, header_const);
+    struct json_value *route_users_error_json = create_string_json_value("Unable to find users route");
 
-    *send_buffer = return_header;
+    *send_buffer = generate_json_error_string(route_users_error_json, 404, "Not found");
 
     return 404;
 }

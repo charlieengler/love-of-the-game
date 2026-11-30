@@ -8,7 +8,7 @@ char *generate_table_res(struct json_value *table_json) {
     if (!table_json) {
         printd("table_json is null\n");
 
-        return NULL;
+        goto fail;
     }
 
     check_json_type(table_json->type, JSON_OBJECT, return NULL);
@@ -30,7 +30,7 @@ char *generate_table_res(struct json_value *table_json) {
     if (!users_json) {
         printd("unable to get users array from table_object\n");
 
-        return NULL;
+        goto fail;
     }
 
     int num_users = users_array->length;
@@ -40,7 +40,7 @@ char *generate_table_res(struct json_value *table_json) {
     if (!dealer_json) {
         printd("unable to get dealer from table_object\n");
 
-        return NULL;
+        goto fail;
     }
 
     struct json_array *dealer_hand_arr;
@@ -51,13 +51,13 @@ char *generate_table_res(struct json_value *table_json) {
         if (!dealer_hand_json) {
             printd("unable to create dealer_hand_json\n");
 
-            return NULL;
+            goto fail;
         }
 
         if (!json_object_add_value(&dealer_object, "hand", dealer_hand_json, (void **)&dealer_hand_arr, JSON_ARRAY)) {
             printd("unable to add dealer_hand_json to dealer_object\n");
 
-            return NULL;
+            goto fail;
         }
     }
 
@@ -83,14 +83,14 @@ char *generate_table_res(struct json_value *table_json) {
         if (!res_dealer_hand_json) {
             printd("unable to create res_dealer_hand_json\n");
 
-            return NULL;
+            goto fail;
         }
 
         if (dealer_hand_arr->length > 1) {
             if (json_array_add_value(&res_dealer_hand_arr, dealer_hand_arr->values[1])) {
                 printd("unable to add dealer card to res_dealer_hand_arr\n");
 
-                return NULL;
+                goto fail;
             }
         }
     }
@@ -100,34 +100,34 @@ char *generate_table_res(struct json_value *table_json) {
     if (!res_json) {
         printd("unable to create res_json\n");
 
-        return NULL;
+        goto fail;
     }
 
     if (hand_progress >= num_users) {
         struct json_value *hand_ended_json = create_true_json_value();
         if (!hand_ended_json) {
-            printd("unable to create hand_ended_json\n");
+            printd("create_true_json_value() returned null\n");
 
-            return NULL;
+            goto fail;
         }
 
         if (json_object_add_value(&res_object, "handEnded", hand_ended_json, NULL, JSON_TRUE)) {
             printd("unable to add true hand_ended_json to res_object\n");
 
-            return NULL;
+            goto fail;
         }
     } else {
         struct json_value *hand_ended_json = create_false_json_value();
         if (!hand_ended_json) {
             printd("unable to create hand_ended_json\n");
 
-            return NULL;
+            goto fail;
         }
 
         if (json_object_add_value(&res_object, "handEnded", hand_ended_json, NULL, JSON_FALSE)) {
             printd("unable to add false hand_ended_json to res_object\n");
 
-            return NULL;
+            goto fail;
         }
     }
 
@@ -135,34 +135,37 @@ char *generate_table_res(struct json_value *table_json) {
         if (json_object_add_value(&res_object, "newHand", new_hand_json, NULL, JSON_TRUE)) {
             printd("unable to add new_hand_json to res_object\n");
 
-            return NULL;
+            goto fail;
         }
     }
 
     if (json_object_add_value(&res_object, "users", users_json, NULL, JSON_ARRAY)) {
         printd("unable to add users_json to res_object\n");
 
-        return NULL;
+        goto fail;
     }
 
     if (json_object_add_value(&res_object, "dealerCards", res_dealer_hand_json, NULL, JSON_ARRAY)) {
         printd("unable to add res_dealer_hand_json to res_object\n");
 
-        return NULL;
+        goto fail;
     }
 
     if (json_object_add_value(&res_object, "activeUser", active_user_json, NULL, JSON_OBJECT)) {
         printd("unable to add active_user_json to res_object\n");
 
-        return NULL;
+        goto fail;
     }
 
     char *res = json_value_to_string(res_json);
     if (!res) {
         printd("unable to convert res_json to string\n");
 
-        return NULL;
+        goto fail;
     }
 
     return res;
+
+fail:
+    return generate_json_error_string(NULL, 500, "Internal error");
 }
