@@ -26,7 +26,7 @@ static int split_string(char *input, char delimiter) {
     return -1;
 }
 
-int route_get(char *trimmed_path, char *full_path, int new_fd, char **send_buffer, char **content_type) {
+int route_get(char *trimmed_path, char *full_path, char **send_buffer, char **content_type) {
     *send_buffer = NULL;
 
     if (strcmp(trimmed_path, "/") == 0 || strcmp(trimmed_path, "/index.html") == 0) {
