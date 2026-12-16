@@ -117,10 +117,10 @@ int run_server(int sockfd) {
             continue;
         }
 
-        char *find_path = (char *)malloc((strlen(HTML_BASE_PATH) + strlen(recv_header.path) + 1) * sizeof(char));
-        strcpy(find_path, HTML_BASE_PATH);
+        char *find_path = (char *)malloc((strlen(CLIENT_BASE_PATH) + strlen(recv_header.path) + 1) * sizeof(char));
+        strcpy(find_path, CLIENT_BASE_PATH);
         strcat(find_path, recv_header.path);
-        find_path[strlen(HTML_BASE_PATH) + strlen(recv_header.path)] = 0;
+        find_path[strlen(CLIENT_BASE_PATH) + strlen(recv_header.path)] = 0;
 
         char *send_buffer = NULL;
         int code = 418;

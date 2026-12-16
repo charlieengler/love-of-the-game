@@ -1,4 +1,4 @@
-#define HTML_BASE_PATH "./src/server/html"
+#define CLIENT_BASE_PATH "./src/client"
 #define INDEX_FILE "/index.html"
 
 int route_get(char *trimmed_path, char *full_path, char **send_buffer, char **content_type);

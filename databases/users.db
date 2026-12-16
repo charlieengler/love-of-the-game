@@ -10,7 +10,7 @@
         },
         "password": "password",
         "logged_in": true,
-        "balance": 2000
+        "balance": 3000
     },
     "other": {
         "last_login": {
