@@ -137,8 +137,11 @@ struct header parse_header(char *raw_header) {
     if (strcmp(return_header.method, "POST") == 0) {
         return_header.content_length = atoi(strings[29]);
 
-        return_header.content = (char *)calloc(strlen(strings[num_strings - 1] + 1), sizeof(char));
+        return_header.content = (char *)calloc(strlen(strings[num_strings - 1]) + 1, sizeof(char));
         strcpy(return_header.content, strings[num_strings - 1]);
+    } else {
+        return_header.content_length = 0;
+        return_header.content = NULL;
     }
 
     // TODO: Free all of the lines as well
@@ -161,7 +164,8 @@ void print_header(struct header *input) {
 
 void delete_header(struct header *input) {
     free(input->method);
-    free(input->path);
+    // TODO: Freeing the path causes a double free error on some POST requests
+    // free(input->path);
     if (input->content_length > 0) {
         free(input->content);
     }

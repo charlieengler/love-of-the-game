@@ -122,13 +122,19 @@ int run_server(int sockfd) {
         strcat(find_path, recv_header.path);
         find_path[strlen(CLIENT_BASE_PATH) + strlen(recv_header.path)] = 0;
 
+        char *content = NULL;
+        if (recv_header.content) {
+            content = (char *)malloc((strlen(recv_header.content) + 1) * sizeof(char));
+            strcpy(content, recv_header.content);
+        }
+
         char *send_buffer = NULL;
         int code = 418;
         char *content_type = NULL;
         if (!strcmp(recv_header.method, "GET")) {
             code = route_get(recv_header.path, find_path, &send_buffer, &content_type);
         } else if (!strcmp(recv_header.method, "POST")) {
-            code = route_post(find_path, recv_header.content, &send_buffer);
+            code = route_post(find_path, content, &send_buffer);
         } else {
             code = 400;
 
@@ -186,11 +192,10 @@ int run_server(int sockfd) {
 
         // printf("Sent %ld bytes\n", total_send_size);
 
-        // TODO: When logging in user, causes corrupted size vs. prev_size error
-        // delete_header(&recv_header);
+        delete_header(&recv_header);
         free(buf);
-        free(find_path);
         free(response_buffer);
+        free(content);
 
         close(new_fd);
     }
