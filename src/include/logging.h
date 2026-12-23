@@ -5,10 +5,18 @@
 
 #define DEBUG
 
-#ifdef DEBUG
+extern int suppress;
+
+#define suppress_debug() suppress = 1
+#define unsuppress_debug() suppress = 0
+
+#if defined(DEBUG)
 #define printd(...)                                                                                                                                                                                    \
-    printf("%s->%s[%d]: ", __FILE__, __func__, __LINE__);                                                                                                                                              \
-    printf(__VA_ARGS__)
+    if (!suppress) {                                                                                                                                                                                   \
+        printf("%s->%s[%d]: ", __FILE__, __func__, __LINE__);                                                                                                                                          \
+        printf(__VA_ARGS__);                                                                                                                                                                           \
+    }
+
 #else
 #define printd(...) asm("nop")
 #endif

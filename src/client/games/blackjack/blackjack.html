@@ -13,6 +13,7 @@
     <script src="./user_management.js" type="text/javascript"></script>
 
     <link rel="stylesheet" href="./blackjack.css">
+    <link rel="stylesheet" href="../../style.css">
 
     <script type="text/javascript">
         const setUserID = () => {
@@ -62,6 +63,13 @@
             <td id="balance-value"></td>
         </tr>
     </table>
+
+    <div class="error" id="error-window" style="display: none;">
+        <button class="error-window-close"
+            onclick="document.getElementById('error-window').style.display='none'">x</button>
+        <h1 class="error-title" id="error-title"></h1>
+        <h3 class="error-message" id="error-message"></h3>
+    </div>
 
     <br />
     <br />

@@ -126,7 +126,6 @@ int run_server(int sockfd) {
         int code = 418;
         char *content_type = NULL;
         if (!strcmp(recv_header.method, "GET")) {
-            // TODO: Remove the new_fd argument, it is no longer needed
             code = route_get(recv_header.path, find_path, &send_buffer, &content_type);
         } else if (!strcmp(recv_header.method, "POST")) {
             code = route_post(find_path, recv_header.content, &send_buffer);
@@ -142,7 +141,6 @@ int run_server(int sockfd) {
             code = 500;
         }
 
-        // TODO: Better response header
         char *response_type = generate_http_status(code);
 
         int content_length = strlen(send_buffer);

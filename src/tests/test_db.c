@@ -74,7 +74,6 @@ static int test_db_initialize_with_file() {
     return 0;
 }
 
-// TODO: Implement me
 static int test_db_save() {
     printd("    Running test_db_save()\n");
 

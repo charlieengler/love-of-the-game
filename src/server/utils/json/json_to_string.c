@@ -407,7 +407,7 @@ fail:
 
 char *generate_json_error_string(struct json_value *payload, int code, char *message) {
     struct json_object *res_object;
-    struct json_value *res_json = create_object_json_value(&res_object);
+    struct json_value *res_json = create_object_json_value(&res_object, NULL);
 
     if (!res_json) {
         printd("create_object_json_value returned null\n");
@@ -430,7 +430,7 @@ char *generate_json_error_string(struct json_value *payload, int code, char *mes
 
         new_payload = payload;
     } else {
-        new_payload = create_object_json_value(NULL);
+        new_payload = create_object_json_value(NULL, NULL);
     }
 
     if (json_object_add_value(&res_object, "payload", new_payload, NULL, JSON_OBJECT)) {
@@ -442,7 +442,7 @@ char *generate_json_error_string(struct json_value *payload, int code, char *mes
     }
 
     struct json_object *res_err_object;
-    if (json_object_add_value(&res_object, "error", create_object_json_value(&res_err_object), NULL, JSON_OBJECT)) {
+    if (json_object_add_value(&res_object, "error", create_object_json_value(&res_err_object, NULL), NULL, JSON_OBJECT)) {
         printd("unable to add error to res_object\n");
 
         return NULL;

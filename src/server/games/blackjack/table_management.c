@@ -45,7 +45,9 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
     }
 
     struct json_number *hand_progress_num;
+    suppress_debug();
     struct json_value *hand_progress_json = json_object_get_value(table_object, "hand-progress", (void **)&hand_progress_num, JSON_NUMBER);
+    unsuppress_debug();
     if (!hand_progress_json) {
         hand_progress_json = create_number_json_value(NULL, -1, 0, 0, JSON_INTEGER);
         if (!hand_progress_json) {
@@ -81,9 +83,11 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
     }
 
     struct json_array *dealer_hand_arr;
+    suppress_debug();
     struct json_value *dealer_hand_json = json_object_get_value(dealer_object, "hand", (void **)&dealer_hand_arr, JSON_ARRAY);
+    unsuppress_debug();
     if (!dealer_hand_json) {
-        dealer_hand_json = create_array_json_value(NULL);
+        dealer_hand_json = create_array_json_value(NULL, NULL);
         if (!dealer_hand_json) {
             printd("unable to create dealer_hand_json\n");
 
@@ -111,9 +115,11 @@ int blackjack_progress_hand(struct json_value *blackjack_db_json, char *req, int
 
             struct json_object *tmp_user_object = (struct json_object *)(tmp_user_json->data);
 
+            suppress_debug();
             struct json_value *tmp_user_hand_json = json_object_get_value(tmp_user_object, "hand", NULL, JSON_ARRAY);
+            unsuppress_debug();
             if (!tmp_user_hand_json) {
-                tmp_user_hand_json = create_array_json_value(NULL);
+                tmp_user_hand_json = create_array_json_value(NULL, NULL);
                 if (!tmp_user_hand_json) {
                     printd("unable to create tmp_user_hand_json\n");
 
@@ -452,9 +458,9 @@ int blackjack_status_update(struct json_value *blackjack_db_json, char *req, cha
     }
 
     struct json_number *hand_progress_num = NULL;
-    if (!json_object_get_value(table_object, "hand-progress", (void **)&hand_progress_num, JSON_NUMBER)) {
-        printd("unable to get hand-progress from table_object\n");
-    }
+    suppress_debug();
+    json_object_get_value(table_object, "hand-progress", (void **)&hand_progress_num, JSON_NUMBER);
+    unsuppress_debug();
 
     struct json_array *users_arr = NULL;
     if (!json_object_get_value(table_object, "users", (void **)&users_arr, JSON_ARRAY)) {

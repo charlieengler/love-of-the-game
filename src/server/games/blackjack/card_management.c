@@ -16,10 +16,12 @@ const int card_values[13] = {0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10};
 int deal_card(struct json_object *table_object, struct json_value *user_hand_json) {
     struct json_array *deck_array;
 
+    suppress_debug();
     struct json_value *deck_json = json_object_get_value(table_object, "deck", (void **)&deck_array, JSON_ARRAY);
+    unsuppress_debug();
 
     if (!deck_json) {
-        deck_json = create_array_json_value(NULL);
+        deck_json = create_array_json_value(NULL, NULL);
 
         if (json_object_add_value(&table_object, "deck", deck_json, (void **)&deck_array, JSON_ARRAY)) {
             printd("unable to add deck array to table object\n");

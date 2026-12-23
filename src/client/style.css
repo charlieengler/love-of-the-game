@@ -1,0 +1,42 @@
+.error {
+    border: 2px solid #dd3355;
+    background-color: #222;
+    height: 300px;
+    left: 50%;
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 500px;
+    z-index: 1000;
+}
+
+    .error-window-close {
+        background: none;
+        border: none;
+        color: #dd3355;
+        cursor: pointer;
+        font-size: 36px;
+        font-weight: bold;
+        position: absolute;
+        right: 10px;
+        top: 0;
+    }
+
+    .error-title {
+        color: #dd3355;
+        font-size: 24px;
+        margin-left: 10px;
+        margin-right: 10px;
+        text-align: center;
+        width: calc(100% - 20px);
+    }
+
+    .error-message {
+        color: #dd3355;
+        font-size: 18px;
+        height: 70%;
+        margin-left: 10px;
+        margin-right: 10px;
+        overflow: auto;
+        width: calc(100% - 20px);
+    }

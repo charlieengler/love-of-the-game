@@ -59,8 +59,13 @@ int route_get(char *trimmed_path, char *full_path, char **send_buffer, char **co
         fclose(send_file);
 
         strcat(*send_buffer, "\r\n\r\n\0");
+    } else {
+        printd("unable to open send_file %s\n", full_path);
+
+        *send_buffer = generate_json_error_string(NULL, 500, "Internal error");
+
+        return 500;
     }
-    // TODO: Error here if the send file isn't opened
 
     const char *text_str = "Content-Type: text/";
     int type_offset = split_string(trimmed_path, '.') + 1;

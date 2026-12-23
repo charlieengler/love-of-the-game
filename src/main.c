@@ -1,9 +1,13 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "./include/logging.h"
+
 #include "./include/server/server.h"
 
 #include "./tests/tests.h"
+
+int suppress = 0;
 
 int main(int argc, char **argv) {
     if (argc > 1) {
@@ -12,7 +16,6 @@ int main(int argc, char **argv) {
         }
 
         if (strcmp(argv[2], "db") == 0) {
-            // TODO: Error checking and stuff
             test_db();
             return 0;
         }

@@ -70,7 +70,7 @@ struct json_value *db_initialize(char *name) {
 
     fclose(db_file);
 
-    struct json_value *json_val = create_object_json_value(NULL);
+    struct json_value *json_val = create_object_json_value(NULL, NULL);
     if (!json_val) {
         printd("create_object_json_value() returned null\n");
 

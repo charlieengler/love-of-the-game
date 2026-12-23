@@ -181,9 +181,6 @@ static int test_json_value_to_string_7() {
 
     char *new_string = json_value_to_string(json_val);
 
-    // TODO: This causes an error
-    // destroy_json_value(json_val);
-
     if (strcmp(new_string, test_string_one)) {
         printd("[TEST FAIL] test_json_value_to_string_7(): new_string %s does not equal expected value (%s)\n", new_string, test_string_one);
 
@@ -220,9 +217,6 @@ static int test_json_value_to_string_8() {
     test_string_one = str_start;
 
     char *new_string = json_value_to_string(json_val);
-
-    // TODO: This causes an error
-    // destroy_json_value(json_val);
 
     if (strcmp(new_string, test_string_one)) {
         printd("[TEST FAIL] test_json_value_to_string_8(): new_string %s does not equal expected value (%s)\n", new_string, test_string_one);
@@ -278,9 +272,6 @@ static int test_json_value_to_string_9() {
     test_string_one = str_start;
 
     char *new_string = json_value_to_string(json_val);
-
-    // TODO: This causes an error
-    // destroy_json_value(json_val);
 
     if (strcmp(new_string, test_string_one)) {
         printd("[TEST FAIL] test_json_value_to_string_9(): new_string %s does not equal expected value (%s)\n", new_string, test_string_one);

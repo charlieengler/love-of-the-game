@@ -31,7 +31,7 @@ int find_user(struct json_value *db_json, char *req, char **send_buffer) {
     struct json_value *user_entry_json = json_object_get_value((struct json_object *)(db_json->data), user_id, (void **)&user_entry_object, JSON_OBJECT);
 
     struct json_object *res_object;
-    struct json_value *res_json = create_object_json_value(&res_object);
+    struct json_value *res_json = create_object_json_value(&res_object, NULL);
 
     struct json_value *found_user_json;
     if (user_entry_json) {
@@ -151,7 +151,7 @@ int login_user(struct json_value *db_json, char *req, char **send_buffer) {
     }
 
     struct json_object *last_login_object;
-    struct json_value *last_login_json = create_object_json_value(&last_login_object);
+    struct json_value *last_login_json = create_object_json_value(&last_login_object, NULL);
 
     if (!last_login_json) {
         printd("create_object_json_value() returned null\n");
@@ -334,7 +334,7 @@ int create_user(struct json_value *db_json, char *req, char **send_buffer) {
     // TODO: Check to make double sure the user doesn't exist
 
     struct json_object *user_object;
-    struct json_value *user_json = create_object_json_value(&user_object);
+    struct json_value *user_json = create_object_json_value(&user_object, NULL);
     if (!user_json) {
         printd("create_object_json_value() returned null\n");
 
@@ -377,7 +377,7 @@ int create_user(struct json_value *db_json, char *req, char **send_buffer) {
     }
 
     struct json_object *res_object;
-    struct json_value *res_json = create_object_json_value(&res_object);
+    struct json_value *res_json = create_object_json_value(&res_object, NULL);
     if (!res_json) {
         printd("create_object_json_value() returned null\n");
 
@@ -466,7 +466,7 @@ int logout_user(struct json_value *db_json, char *req, char **send_buffer) {
     }
 
     struct json_object *res_object;
-    struct json_value *res_json = create_object_json_value(&res_object);
+    struct json_value *res_json = create_object_json_value(&res_object, NULL);
     if (!res_json) {
         printd("create_object_json_value() returned null\n");
 

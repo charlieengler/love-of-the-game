@@ -12,7 +12,20 @@ const progressHand = async () => {
         tableID: tableID,
     };
 
-    const res = (await submitData("http://localhost:3000/routes/games/blackjack/progress-hand", data))[0];
+    const res = await submitData("http://localhost:3000/routes/games/blackjack/progress-hand", data);
+
+    if(!res) {
+        const errorWindow = document.getElementById("error-window");
+        const errorTitle = document.getElementById("error-title");
+        const errorMessage = document.getElementById("error-message");
+
+        errorTitle.innerText = "Internal error";
+        errorMessage.innerText = "An internal server error has ocurred";
+
+        errorWindow.style.display = "block";
+
+        return;
+    }
 
     if(document.getElementById("progress-hand").className == "start-hand-button") {
         document.getElementById("progress-hand").style.display = "none";
@@ -39,7 +52,20 @@ const createHitButton = () => {
             tableID: tableID,
         };
 
-        const res = (await submitData("http://localhost:3000/routes/games/blackjack/hit", data))[0];
+        const res = await submitData("http://localhost:3000/routes/games/blackjack/hit", data);
+
+        if(!res) {
+            const errorWindow = document.getElementById("error-window");
+            const errorTitle = document.getElementById("error-title");
+            const errorMessage = document.getElementById("error-message");
+
+            errorTitle.innerText = "Internal error";
+            errorMessage.innerText = "An internal server error has ocurred";
+
+            errorWindow.style.display = "block";
+
+            return;
+        }
 
         // TODO: Needed logic?
     };
@@ -69,7 +95,20 @@ const createStandButton = () => {
             tableID: tableID,
         };
 
-        const res = (await submitData("http://localhost:3000/routes/games/blackjack/stand", data))[0];
+        const res = await submitData("http://localhost:3000/routes/games/blackjack/stand", data);
+
+        if(!res) {
+            const errorWindow = document.getElementById("error-window");
+            const errorTitle = document.getElementById("error-title");
+            const errorMessage = document.getElementById("error-message");
+
+            errorTitle.innerText = "Internal error";
+            errorMessage.innerText = "An internal server error has ocurred";
+
+            errorWindow.style.display = "block";
+
+            return;
+        }
 
         // TODO: Needed logic?
     };
@@ -79,7 +118,9 @@ const createStandButton = () => {
     return stand;
 }
 
-const redealCards = (activeUser, currentUser, data) => {
+const redealCards = (currentUser, data) => {
+    const activeUser = data.activeUser;
+
     if(!data.users) {
         return;
     }
@@ -153,11 +194,26 @@ const statusCheck = () => {
             tableID: tableID,
         };
 
-        const res = (await submitData("http://localhost:3000/routes/games/blackjack/check-status", data))[0];
+        const res = await submitData("http://localhost:3000/routes/games/blackjack/check-status", data);
+
+        if(!res) {
+            const errorWindow = document.getElementById("error-window");
+            const errorTitle = document.getElementById("error-title");
+            const errorMessage = document.getElementById("error-message");
+
+            errorTitle.innerText = "Internal error";
+            errorMessage.innerText = "An internal server error has ocurred";
+
+            errorWindow.style.display = "block";
+
+            return;
+        }
+
+        const resData = res[0];
 
         const progressHandButton = document.getElementById("progress-hand");
 
-        if (res.handEnded) {
+        if (resData.handEnded) {
             progressHandButton.style.display = "block";
             progressHandButton.innerText = "End Hand";
             progressHandButton.className = "end-hand-button";
@@ -166,8 +222,8 @@ const statusCheck = () => {
             progressHandButton.className = "start-hand-button";
         }
 
-        if(res.newHand) {
-            const userBet = res.users.find(x => x.id === userID).bet;
+        if(resData.newHand) {
+            const userBet = resData.users.find(x => x.id === userID).bet;
 
             document.getElementById("setup-window").style.display = "block";
 
@@ -181,8 +237,8 @@ const statusCheck = () => {
             document.getElementById("stats-board").style.display = "block";
         }
 
-        const userBet = res.users.find(x => x.id === userID).bet;
-        const userBalance = res.users.find(x => x.id === userID).balance;
+        const userBet = resData.users.find(x => x.id === userID).bet;
+        const userBalance = resData.users.find(x => x.id === userID).balance;
 
         if(userBet) {
             document.getElementById("bet-value").innerText = "$" + userBet;
@@ -192,10 +248,10 @@ const statusCheck = () => {
 
         document.getElementById("balance-value").innerText = "$" + userBalance;
 
-        if(!res.activeUser) {
+        if(!resData.activeUser) {
             return;
         }
 
-        redealCards(res.activeUser, userID, res);
+        redealCards(userID, resData);
     }, 1000);
 }

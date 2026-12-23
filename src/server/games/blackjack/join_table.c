@@ -49,10 +49,12 @@ int blackjack_join_table(struct json_value *db_json, char *req, char **send_buff
     }
 
     struct json_object *table_object;
+    suppress_debug();
     struct json_value *table_json = json_object_get_value((struct json_object *)(db_json->data), table_id, (void **)&table_object, JSON_OBJECT);
+    unsuppress_debug();
 
     if (!table_json) {
-        table_json = create_object_json_value(&table_object);
+        table_json = create_object_json_value(&table_object, NULL);
         if (!table_json || !table_object) {
             printd("failed to create table_object\n");
 
@@ -68,7 +70,7 @@ int blackjack_join_table(struct json_value *db_json, char *req, char **send_buff
             goto fail;
         }
 
-        struct json_value *users_json = create_array_json_value(NULL);
+        struct json_value *users_json = create_array_json_value(NULL, NULL);
         if (!users_json) {
             printd("failed to create users array\n");
 
@@ -85,7 +87,7 @@ int blackjack_join_table(struct json_value *db_json, char *req, char **send_buff
             goto fail;
         }
 
-        struct json_value *dealer_json = create_object_json_value(NULL);
+        struct json_value *dealer_json = create_object_json_value(NULL, NULL);
         if (!dealer_json) {
             printd("failed to create dealer object\n");
 
@@ -157,7 +159,7 @@ int blackjack_join_table(struct json_value *db_json, char *req, char **send_buff
     if (!found_user_json) {
         struct json_object *found_user_object;
 
-        found_user_json = create_object_json_value(&found_user_object);
+        found_user_json = create_object_json_value(&found_user_object, NULL);
         if (!found_user_json || !found_user_object) {
             printd("unable to create user object\n");
 

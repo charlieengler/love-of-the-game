@@ -18,7 +18,9 @@ char *generate_table_res(struct json_value *table_json) {
     int hand_progress;
 
     struct json_number *hand_progress_num;
+    suppress_debug();
     struct json_value *hand_progress_json = json_object_get_value(table_object, "hand-progress", (void **)&hand_progress_num, JSON_NUMBER);
+    unsuppress_debug();
     if (!hand_progress_json) {
         hand_progress = -1;
     } else {
@@ -44,9 +46,11 @@ char *generate_table_res(struct json_value *table_json) {
     }
 
     struct json_array *dealer_hand_arr;
+    suppress_debug();
     struct json_value *dealer_hand_json = json_object_get_value(dealer_object, "hand", (void **)&dealer_hand_arr, JSON_ARRAY);
+    unsuppress_debug();
     if (!dealer_hand_json) {
-        dealer_hand_json = create_array_json_value(NULL);
+        dealer_hand_json = create_array_json_value(NULL, NULL);
 
         if (!dealer_hand_json) {
             printd("unable to create dealer_hand_json\n");
@@ -54,17 +58,16 @@ char *generate_table_res(struct json_value *table_json) {
             goto fail;
         }
 
-        if (!json_object_add_value(&dealer_object, "hand", dealer_hand_json, (void **)&dealer_hand_arr, JSON_ARRAY)) {
+        if (json_object_add_value(&dealer_object, "hand", dealer_hand_json, (void **)&dealer_hand_arr, JSON_ARRAY)) {
             printd("unable to add dealer_hand_json to dealer_object\n");
 
             goto fail;
         }
     }
 
+    suppress_debug();
     struct json_value *new_hand_json = json_object_get_value(table_object, "new-hand", NULL, JSON_TRUE);
-    if (!new_hand_json) {
-        printd("unable to get new_hand_json from table_object\n");
-    }
+    unsuppress_debug();
 
     struct json_value *res_dealer_hand_json;
     struct json_value *active_user_json;
@@ -79,7 +82,7 @@ char *generate_table_res(struct json_value *table_json) {
     if (hand_progress < num_users) {
         struct json_array *res_dealer_hand_arr;
 
-        res_dealer_hand_json = create_array_json_value(&res_dealer_hand_arr);
+        res_dealer_hand_json = create_array_json_value(&res_dealer_hand_arr, NULL);
         if (!res_dealer_hand_json) {
             printd("unable to create res_dealer_hand_json\n");
 
@@ -96,7 +99,7 @@ char *generate_table_res(struct json_value *table_json) {
     }
 
     struct json_object *res_object;
-    struct json_value *res_json = create_object_json_value(&res_object);
+    struct json_value *res_json = create_object_json_value(&res_object, NULL);
     if (!res_json) {
         printd("unable to create res_json\n");
 

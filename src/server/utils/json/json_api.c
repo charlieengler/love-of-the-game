@@ -148,7 +148,8 @@ struct json_value *create_string_json_value(char *str) {
     struct json_value *json_val = (struct json_value *)malloc(sizeof(struct json_value));
 
     json_val->type = JSON_STRING;
-    json_val->data = str;
+    json_val->data = malloc((strlen(str) + 1) * sizeof(char));
+    strcpy(json_val->data, str);
 
     return json_val;
 }
@@ -204,14 +205,26 @@ struct json_object *create_json_object() {
     return json_obj;
 }
 
-struct json_value *create_object_json_value(struct json_object **output) {
+struct json_value *create_object_json_value(struct json_object **output, struct json_object *input) {
     struct json_value *json_val = (struct json_value *)malloc(sizeof(struct json_value));
 
     json_val->type = JSON_OBJECT;
 
     struct json_object *json_obj = create_json_object();
+    if (input) {
+        for (int i = 0; i < input->num_allocated; ++i) {
+            if (!input->keys[i] || !input->values[i]) {
+                continue;
+            }
+
+            if (json_object_add_value(&json_obj, input->keys[i], input->values[i], NULL, input->values[i]->type)) {
+                printd("unable to add input value to new JSON object\n");
+            }
+        }
+    }
+
     if (!json_obj) {
-        printd("create_json_object() returned NULL\n");
+        printd("json_obj was NULL\n");
 
         free(json_val);
 
@@ -246,6 +259,52 @@ static int json_object_grow(struct json_object **json_obj) {
     (*json_obj)->num_allocated = new_size;
 
     return new_size;
+}
+
+struct json_value *copy_json_value(struct json_value *input) {
+    struct json_value *output;
+
+    switch (input->type) {
+    case JSON_UNDEFINED:
+        printd("unknown JSON type\n");
+        return NULL;
+    case JSON_STRING:
+        output = create_string_json_value((char *)input->data);
+
+        break;
+    case JSON_NUMBER:
+        struct json_number *input_number = (struct json_number *)(input->data);
+
+        output = create_number_json_value(NULL, input_number->integer, input_number->fraction, input_number->exponent, input_number->type);
+
+        break;
+    case JSON_OBJECT:
+        struct json_object *input_object = (struct json_object *)input->data;
+
+        output = create_object_json_value(NULL, input_object);
+
+        break;
+    case JSON_ARRAY:
+        struct json_array *input_array = (struct json_array *)input->data;
+
+        output = create_array_json_value(NULL, input_array);
+
+        break;
+    case JSON_TRUE:
+        output = create_true_json_value();
+
+        break;
+    case JSON_FALSE:
+        output = create_false_json_value();
+
+        break;
+    case JSON_NULL:
+        output = create_null_json_value();
+
+        break;
+    }
+
+    return output;
 }
 
 int json_object_add_value(struct json_object **json_obj, char *key, struct json_value *json_val, void **output_data, enum json_value_types expected_data_type) {
@@ -283,7 +342,7 @@ int json_object_add_value(struct json_object **json_obj, char *key, struct json_
 
     (*json_obj)->keys[index] = (char *)calloc(strlen(key) + 1, sizeof(char));
     strcpy((*json_obj)->keys[index], key);
-    (*json_obj)->values[index] = json_val;
+    (*json_obj)->values[index] = copy_json_value(json_val);
 
     ++((*json_obj)->num_entries);
 
@@ -401,14 +460,24 @@ struct json_array *create_json_array() {
     return json_arr;
 }
 
-struct json_value *create_array_json_value(struct json_array **output) {
+struct json_value *create_array_json_value(struct json_array **output, struct json_array *input) {
     struct json_value *json_val = (struct json_value *)malloc(sizeof(struct json_value));
 
     json_val->type = JSON_ARRAY;
 
     struct json_array *json_arr = create_json_array();
+    if (input) {
+        for (int i = 0; i < input->length; ++i) {
+            struct json_value *input_value = input->values[i];
+
+            if (json_array_add_value(&json_arr, input_value)) {
+                printd("unable to add input value to new JSON object\n");
+            }
+        }
+    }
+
     if (!json_arr) {
-        printd("create_json_array() returned NULL\n");
+        printd("json_arr was NULL\n");
 
         free(json_val);
 
@@ -432,7 +501,7 @@ int json_array_add_value(struct json_array **json_arr, struct json_value *json_v
 
     (*json_arr)->values = new_values;
 
-    (*json_arr)->values[(*json_arr)->length] = json_val;
+    (*json_arr)->values[(*json_arr)->length] = copy_json_value(json_val);
 
     ++((*json_arr)->length);
 

@@ -193,7 +193,9 @@ find_user:
     int bet = (int)(bet_num->integer);
 
     struct json_number *user_bet_num;
+    suppress_debug();
     struct json_value *user_bet_json = json_object_get_value(found_user_object, "bet", (void **)&user_bet_num, JSON_NUMBER);
+    unsuppress_debug();
     if (!user_bet_json) {
         user_bet_json = create_number_json_value(&user_bet_num, 0, 0, 0, JSON_INTEGER);
         if (!user_bet_json) {
@@ -202,7 +204,7 @@ find_user:
             goto fail;
         }
 
-        if (!json_object_add_value(&found_user_object, "bet", user_bet_json, NULL, JSON_NUMBER)) {
+        if (json_object_add_value(&found_user_object, "bet", user_bet_json, NULL, JSON_NUMBER)) {
             printd("unable to add user_bet_json to found_user_object\n");
 
             goto fail;
