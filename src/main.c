@@ -3,7 +3,7 @@
 
 #include "./include/logging.h"
 
-#include "./include/server/server.h"
+#include "./include/server/http_server.h"
 
 #include "./tests/tests.h"
 

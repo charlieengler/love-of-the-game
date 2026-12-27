@@ -188,7 +188,11 @@ const statusCheck = () => {
             window.location.href = "http://localhost:3000/users/auth.html";
         }
 
-        const tableID = document.getElementById("table-id").innerText;
+        const tableID = getCookie("blackjackTableID");
+
+        if(!tableID) {
+            return;
+        }
 
         const data = {
             tableID: tableID,

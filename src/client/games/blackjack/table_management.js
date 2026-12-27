@@ -29,6 +29,8 @@ const joinTable = async () => {
 
     const resData = res[0];
 
+    setCookie("blackjackTableID", resData.tableID, 365);
+
     document.getElementById("table-id").innerText = resData.tableID;
     document.getElementById("user-id").innerText = resData.userID;
 
