@@ -4,20 +4,10 @@
 
 #include "../../../include/logging.h"
 
+#include "../../../include/server/utils/data_types.h"
 #include "../../../include/server/utils/json.h"
 
 #include "./internal.h"
-
-// Credit: dbj2 by Dan Bernstein
-static uint64_t hash(unsigned char *str) {
-    unsigned long final = 5381;
-    int c;
-
-    while ((c = *str++))
-        final = ((final << 5) + final) + c; // hash * 33 + c
-
-    return final;
-}
 
 char *json_value_to_string(struct json_value *json_val) { return json_value_to_string_helper(json_val, 0); }
 
@@ -240,27 +230,6 @@ struct json_value *create_object_json_value(struct json_object **output, struct 
     return json_val;
 }
 
-static int json_object_grow(struct json_object **json_obj) {
-    int new_size = ((*json_obj)->num_allocated + 1) * JSON_OBJECT_GROW_MULTIPLIER;
-    char **new_keys = (char **)calloc(new_size, sizeof(char *));
-
-    memcpy(new_keys, (*json_obj)->keys, (*json_obj)->num_entries * sizeof(char *));
-
-    free((*json_obj)->keys);
-
-    struct json_value **new_values = (struct json_value **)malloc(new_size * sizeof(struct json_value *));
-
-    memcpy(new_values, (*json_obj)->values, (*json_obj)->num_entries * sizeof(struct json_value *));
-
-    free((*json_obj)->values);
-
-    (*json_obj)->keys = new_keys;
-    (*json_obj)->values = new_values;
-    (*json_obj)->num_allocated = new_size;
-
-    return new_size;
-}
-
 struct json_value *copy_json_value(struct json_value *input) {
     struct json_value *output;
 
@@ -308,46 +277,13 @@ struct json_value *copy_json_value(struct json_value *input) {
 }
 
 int json_object_add_value(struct json_object **json_obj, char *key, struct json_value *json_val, void **output_data, enum json_value_types expected_data_type) {
-    if ((*json_obj)->num_entries == (*json_obj)->num_allocated) {
-        int new_size = json_object_grow(json_obj);
+    // TODO: Use this pointer for hashmap_add_value call
+    struct json_value *new_value = copy_json_value(json_val);
 
-        if (new_size == 0) {
-            printd("grown JSON object had size zero\n");
+    int index = hashmap_add_value((struct hashmap **)json_obj, key, (void *)json_val);
 
-            return -1;
-        } else if (new_size <= (*json_obj)->num_allocated) {
-            printd("grown JSON object new_size (%d) is the same as or less than the previous size (%d)\n", new_size, (*json_obj)->num_allocated);
-
-            return -1;
-        }
-    }
-
-    int index = hash((unsigned char *)key) % (*json_obj)->num_allocated;
-    int num_loops = 0;
-    while ((*json_obj)->keys[index]) {
-        if (index < (*json_obj)->num_allocated - 1) {
-            ++index;
-        } else {
-            index = 0;
-        }
-
-        ++num_loops;
-
-        if (num_loops > (*json_obj)->num_allocated) {
-            printd("unable to add value to JSON object, the object didn't grow\n");
-
-            return -1;
-        }
-    }
-
-    (*json_obj)->keys[index] = (char *)calloc(strlen(key) + 1, sizeof(char));
-    strcpy((*json_obj)->keys[index], key);
-    (*json_obj)->values[index] = copy_json_value(json_val);
-
-    ++((*json_obj)->num_entries);
-
-    if ((*json_obj)->num_entries == -1) {
-        printd("unable to add value to JSON object, it's completely full somehow\n");
+    if (index == -1) {
+        printd("hashmap_add_value() failed\n");
 
         return -1;
     }
@@ -364,91 +300,33 @@ int json_object_add_value(struct json_object **json_obj, char *key, struct json_
 }
 
 struct json_value *json_object_get_value(struct json_object *json_obj, char *key, void **output_data, enum json_value_types expected_data_type) {
-    if (json_obj->num_entries == 0) {
-        printd("unable to find json value at %s in object, object was empty\n", key);
+    int index = hashmap_get_value((struct hashmap *)json_obj, key);
+
+    if (index == -1) {
+        printd("hashmap_get_value() failed\n");
 
         return NULL;
     }
 
-    int index = hash((unsigned char *)key) % json_obj->num_allocated;
-    int num_loops = 0;
-    while (1) {
-        ++num_loops;
+    if (json_obj->values[index]->type != expected_data_type && expected_data_type != -1) {
+        printd("data types do not match for key %s, expected %d, got %d\n", key, expected_data_type, json_obj->values[index]->type);
 
-        if (num_loops >= json_obj->num_allocated) {
-            printd("unable to find JSON value at %s in object\n", key);
-
-            return NULL;
-        }
-
-        if (index > json_obj->num_allocated - 1) {
-            index = 0;
-        }
-
-        if (!json_obj->keys[index]) {
-            ++index;
-
-            continue;
-        }
-
-        if (strcmp(json_obj->keys[index], key) == 0) {
-            // if (json_obj->values[index]->type != expected_data_type && expected_data_type != -1) {
-            //     printd("json_api.c->json_object_get_value(): data types do not match for key %s, expected %d, got %d\n", key, expected_data_type, json_obj->values[index]->type);
-            //
-            //     return NULL;
-            // }
-
-            if (output_data != NULL) {
-                *output_data = json_obj->values[index]->data;
-            }
-
-            return json_obj->values[index];
-        }
-
-        ++index;
+        return NULL;
     }
 
-    return NULL;
+    if (output_data != NULL) {
+        *output_data = json_obj->values[index]->data;
+    }
+
+    return json_obj->values[index];
 }
 
 int json_object_remove_value(struct json_object **json_obj, char *key) {
-    int index = hash((unsigned char *)key) % (*json_obj)->num_allocated;
-    int num_loops = 0;
-    while (1) {
-        ++num_loops;
-
-        if (num_loops >= (*json_obj)->num_allocated) {
-            printd("unable to find JSON value at %s in object\n", key);
-
-            return -1;
-        }
-
-        if (index >= (*json_obj)->num_allocated) {
-            index = 0;
-        }
-
-        if (!(*json_obj)->keys[index]) {
-            ++index;
-
-            continue;
-        }
-
-        if (strcmp((*json_obj)->keys[index], key) == 0) {
-            free((*json_obj)->keys[index]);
-            (*json_obj)->keys[index] = NULL;
-
-            free((*json_obj)->values[index]);
-            (*json_obj)->values[index] = NULL;
-
-            --((*json_obj)->num_entries);
-
-            break;
-        }
-
-        ++index;
+    if (hashmap_remove_value((struct hashmap **)json_obj, key) != -1) {
+        return 0;
     }
 
-    return 0;
+    return -1;
 }
 
 struct json_array *create_json_array() {

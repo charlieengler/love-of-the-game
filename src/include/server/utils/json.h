@@ -13,6 +13,7 @@ struct json_value {
     enum json_value_types type;
 };
 
+// TODO: Remove the json_object struct and make it a typedef for the hashmap struct
 struct json_object {
     char **keys;
     struct json_value **values;

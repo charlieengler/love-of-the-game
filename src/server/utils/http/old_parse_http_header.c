@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "../../include/server/utils/parse_header.h"
+#include "../../../include/server/utils/old_http_header.h"
 
 // GET /games/blackjack.html HTTP/1.1
 // Host: localhost:3000
