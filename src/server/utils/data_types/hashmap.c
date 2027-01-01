@@ -5,11 +5,8 @@
 
 #include "../../../include/server/utils/data_types.h"
 
-// TODO: Temporary
-typedef unsigned long uint64_t;
-
 // Credit: dbj2 by Dan Bernstein
-static uint64_t hash(unsigned char *str) {
+static unsigned long hash(unsigned char *str) {
     unsigned long final = 5381;
     int c;
 
@@ -33,7 +30,7 @@ static int hashmap_grow(struct hashmap **map) {
 
     for (int i = 0; i < (*map)->num_allocated; ++i) {
         if ((*map)->keys[i]) {
-            int index = hashmap_add_value(&new_map, (*map)->keys[i], (*map)->values[i]);
+            int index = hashmap_add(&new_map, (*map)->keys[i], (*map)->values[i]);
 
             if (index == -1) {
                 printd("hashmap_add_value() failed on key %s\n", (*map)->keys[i]);
@@ -48,7 +45,7 @@ static int hashmap_grow(struct hashmap **map) {
     return new_size;
 }
 
-int hashmap_add_value(struct hashmap **map, char *key, void *value) {
+int hashmap_add(struct hashmap **map, char *key, void *value) {
     if ((*map)->num_entries == (*map)->num_allocated) {
         int new_size = hashmap_grow(map);
 
@@ -96,7 +93,7 @@ int hashmap_add_value(struct hashmap **map, char *key, void *value) {
     return index;
 }
 
-int hashmap_get_value(struct hashmap *map, char *key) {
+int hashmap_get(struct hashmap *map, char *key) {
     if (map->num_entries == 0) {
         printd("unable to find value at %s in hashmap, hashmap was empty\n", key);
 
@@ -134,8 +131,8 @@ int hashmap_get_value(struct hashmap *map, char *key) {
     return -1;
 }
 
-int hashmap_remove_value(struct hashmap **map, char *key) {
-    int index = hashmap_get_value(*map, key);
+int hashmap_remove(struct hashmap **map, char *key) {
+    int index = hashmap_get(*map, key);
 
     if (index == -1) {
         printd("unable to find value for removal at %s in hashmap", key);

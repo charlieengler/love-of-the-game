@@ -280,7 +280,7 @@ int json_object_add_value(struct json_object **json_obj, char *key, struct json_
     // TODO: Use this pointer for hashmap_add_value call
     struct json_value *new_value = copy_json_value(json_val);
 
-    int index = hashmap_add_value((struct hashmap **)json_obj, key, (void *)json_val);
+    int index = hashmap_add((struct hashmap **)json_obj, key, (void *)json_val);
 
     if (index == -1) {
         printd("hashmap_add_value() failed\n");
@@ -300,7 +300,7 @@ int json_object_add_value(struct json_object **json_obj, char *key, struct json_
 }
 
 struct json_value *json_object_get_value(struct json_object *json_obj, char *key, void **output_data, enum json_value_types expected_data_type) {
-    int index = hashmap_get_value((struct hashmap *)json_obj, key);
+    int index = hashmap_get((struct hashmap *)json_obj, key);
 
     if (index == -1) {
         printd("hashmap_get_value() failed\n");
@@ -322,7 +322,7 @@ struct json_value *json_object_get_value(struct json_object *json_obj, char *key
 }
 
 int json_object_remove_value(struct json_object **json_obj, char *key) {
-    if (hashmap_remove_value((struct hashmap **)json_obj, key) != -1) {
+    if (hashmap_remove((struct hashmap **)json_obj, key) != -1) {
         return 0;
     }
 
