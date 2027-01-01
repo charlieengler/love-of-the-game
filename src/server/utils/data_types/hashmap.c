@@ -19,44 +19,31 @@ static uint64_t hash(unsigned char *str) {
     return final;
 }
 
-// static int hashmap_grow(struct hashmap **map) {
-//     int new_size = ((*map)->num_allocated + 1) * HASHMAP_GROW_MULTIPLIER;
-//     char **new_keys = (char **)calloc(new_size, sizeof(char *));
-//
-//     memcpy(new_keys, (*map)->keys, (*map)->num_entries * sizeof(char *));
-//
-//     free((*map)->keys);
-//
-//     void **new_values = (void **)malloc(new_size * sizeof(void *));
-//
-//     memcpy(new_values, (*map)->values, (*map)->num_entries * sizeof(void *));
-//
-//     free((*map)->values);
-//
-//     (*map)->keys = new_keys;
-//     (*map)->values = new_values;
-//     (*map)->num_allocated = new_size;
-//
-//     return new_size;
-// }
-
 static int hashmap_grow(struct hashmap **map) {
+    struct hashmap *new_map = (struct hashmap *)malloc(sizeof(struct hashmap));
+
     int new_size = ((*map)->num_allocated + 1) * HASHMAP_GROW_MULTIPLIER;
     char **new_keys = (char **)calloc(new_size, sizeof(char *));
-
-    memcpy(new_keys, (*map)->keys, (*map)->num_entries * sizeof(char *));
-
-    free((*map)->keys);
-
     void **new_values = (void **)malloc(new_size * sizeof(void *));
 
-    memcpy(new_values, (*map)->values, (*map)->num_entries * sizeof(void *));
+    new_map->keys = new_keys;
+    new_map->values = new_values;
+    new_map->num_allocated = new_size;
+    new_map->num_entries = 0;
 
+    for (int i = 0; i < (*map)->num_allocated; ++i) {
+        if ((*map)->keys[i]) {
+            int index = hashmap_add_value(&new_map, (*map)->keys[i], (*map)->values[i]);
+
+            if (index == -1) {
+                printd("hashmap_add_value() failed on key %s\n", (*map)->keys[i]);
+            }
+        }
+    }
+
+    free((*map)->keys);
     free((*map)->values);
-
-    (*map)->keys = new_keys;
-    (*map)->values = new_values;
-    (*map)->num_allocated = new_size;
+    *map = new_map;
 
     return new_size;
 }
